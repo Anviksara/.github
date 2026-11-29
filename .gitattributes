@@ -1,0 +1,7 @@
+# Keep LF line endings everywhere (Windows contributors use core.autocrlf=true).
+# Shell scripts break in Git Bash with CRLF.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
