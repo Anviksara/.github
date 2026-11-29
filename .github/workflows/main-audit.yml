@@ -29,6 +29,14 @@ jobs:
           MIN_APPROVALS: ${{ vars.MIN_APPROVALS }}
         run: |
           min="${MIN_APPROVALS:-1}"
+
+          # A repository's very first commit (no parent) can never come from a PR.
+          parents=$(gh api "repos/$REPO/commits/$SHA" --jq '.parents | length')
+          if [ "$parents" = "0" ]; then
+            echo "✔ $SHA is the repository's initial commit; nothing to audit."
+            exit 0
+          fi
+
           pr=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.merged_at != null)][0].number // empty')
 
           problem=""
