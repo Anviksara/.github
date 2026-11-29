@@ -1,6 +1,8 @@
 name: Bug
 description: Something is broken or behaves unexpectedly.
 type: Bug
+# Adds every issue to the org project "Anviksara Delivery" (works from any repo).
+projects: ["Anviksara/2"]
 labels: [needs-triage]
 body:
   - type: textarea

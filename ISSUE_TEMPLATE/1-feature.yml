@@ -1,6 +1,8 @@
 name: Feature
 description: New capability or improvement for users.
 type: Feature
+# Adds every issue to the org project "Anviksara Delivery" (works from any repo).
+projects: ["Anviksara/2"]
 labels: [needs-triage]
 body:
   - type: textarea

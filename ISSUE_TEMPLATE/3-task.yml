@@ -1,6 +1,8 @@
 name: Task
 description: Engineering or ops work that is not a user-facing feature (refactor, setup, chore).
 type: Task
+# Adds every issue to the org project "Anviksara Delivery" (works from any repo).
+projects: ["Anviksara/2"]
 body:
   - type: textarea
     id: what
