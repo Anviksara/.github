@@ -1,0 +1,63 @@
+name: main-audit
+
+# GitHub Free cannot protect branches in private repos, so we detect violations after the fact:
+# every commit that lands on main must come from a merged PR with enough approvals.
+# Violations open an issue labelled `process-violation`, reviewed in the weekly sync.
+# Set the repo variable MIN_APPROVALS (Settings → Secrets and variables → Actions → Variables).
+# Use 0 while there is only one engineer.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify the push came through an approved PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          ACTOR: ${{ github.actor }}
+          MIN_APPROVALS: ${{ vars.MIN_APPROVALS }}
+        run: |
+          min="${MIN_APPROVALS:-1}"
+          pr=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.merged_at != null)][0].number // empty')
+
+          problem=""
+          if [ -z "$pr" ]; then
+            problem="Direct push to main: no merged pull request contains commit $SHA."
+          else
+            author=$(gh api "repos/$REPO/pulls/$pr" --jq .user.login)
+            approvals=$(gh api "repos/$REPO/pulls/$pr/reviews" --paginate \
+              --jq "[.[] | select(.state == \"APPROVED\" and .user.login != \"$author\")] | length" \
+              | awk '{s+=$1} END {print s+0}')
+            if [ "$approvals" -lt "$min" ]; then
+              problem="PR #$pr was merged with $approvals approval(s); the minimum is $min."
+            fi
+          fi
+
+          if [ -z "$problem" ]; then
+            echo "✔ main is clean: commit $SHA came from PR #$pr."
+            exit 0
+          fi
+
+          echo "::warning::$problem"
+          gh label create process-violation -R "$REPO" --color B60205 \
+            --description "Change reached main without following the merge flow" --force
+          gh issue create -R "$REPO" --label process-violation \
+            --title "Process violation on main: ${SHA:0:7}" \
+            --body "$problem
+
+          Pushed by: @$ACTOR
+          Commit: $SHA
+
+          **What to do:** if the change is fine, get a retroactive review and close this issue with a note.
+          If not, revert it with a PR. See handbook/01-engineering/git-workflow.md."

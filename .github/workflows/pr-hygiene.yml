@@ -1,0 +1,47 @@
+name: pr-hygiene
+
+# Checks branch name + PR title. On the GitHub Free plan this cannot block the merge
+# button for private repos, but a red check is visible to the reviewer, and the reviewer
+# does not merge red PRs (handbook/01-engineering/git-workflow.md).
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: hygiene-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check branch name and PR title
+        env:
+          # Passed via env (never inlined into the script) to prevent script injection.
+          BRANCH: ${{ github.head_ref }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          fail=0
+
+          # KEEP IN SYNC with scripts/hooks/check-branch-name.sh
+          if [[ ! "$BRANCH" =~ ^(dependabot/|revert-) ]]; then
+            re_b='^(feat|fix|chore|docs|refactor|perf|test|ci|build|hotfix)/[0-9]+-[a-z0-9]+(-[a-z0-9]+)*$'
+            if [[ ! "$BRANCH" =~ $re_b ]]; then
+              echo "::error::Branch must look like feat/123-short-desc (got: $BRANCH)"
+              fail=1
+            fi
+          fi
+
+          # Squash merge uses the PR title as the commit on main, so it must be Conventional Commits.
+          # A title starting with "WIP" fails on purpose: that is our stand-in for draft PRs.
+          re_t='^(feat|fix|chore|docs|refactor|perf|test|ci|build|revert)(\([a-z0-9-]+\))?!?: .+'
+          if [[ ! "$TITLE" =~ $re_t ]]; then
+            echo "::error::PR title must be Conventional Commits, e.g. 'feat(ui): add Button variants'. Titles starting with WIP stay red until ready."
+            fail=1
+          fi
+
+          exit $fail

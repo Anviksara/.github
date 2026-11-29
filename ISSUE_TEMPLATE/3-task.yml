@@ -1,0 +1,18 @@
+name: Task
+description: Engineering or ops work that is not a user-facing feature (refactor, setup, chore).
+type: Task
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What needs to be done
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Definition of done
+      placeholder: |
+        - [ ] …
+    validations:
+      required: true
