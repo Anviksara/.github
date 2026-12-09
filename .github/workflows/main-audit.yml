@@ -1,10 +1,9 @@
 name: main-audit
 
-# GitHub Free cannot protect branches in private repos, so we detect violations after the fact:
-# every commit that lands on main must come from a merged PR with enough approvals.
-# Violations open an issue labelled `process-violation`, reviewed in the weekly sync.
-# Set the repo variable MIN_APPROVALS (Settings → Secrets and variables → Actions → Variables).
-# Use 0 while there is only one engineer.
+# Every commit that lands on main must come from a merged PR with enough approvals.
+# Violations open an issue labelled `process-violation`.
+# Set the repo variable MIN_APPROVALS (Settings → Secrets and variables → Actions → Variables);
+# it defaults to 1.
 
 on:
   push:
@@ -68,4 +67,4 @@ jobs:
           Commit: $SHA
 
           **What to do:** if the change is fine, get a retroactive review and close this issue with a note.
-          If not, revert it with a PR. See handbook/01-engineering/git-workflow.md."
+          If not, revert it with a PR. See the git workflow in the handbook."

@@ -1,10 +1,8 @@
 # Contributing to Anviksara
 
-Thanks for helping. Anviksara repositories are private and proprietary; contributions are
-made by members of the Anviksara organization under their agreement with Anviksara.
+Thanks for helping. Contributions come from members of the Anviksara organization.
 
-Members: the full workflow is in the internal **handbook** (`01-engineering/git-workflow.md`).
-The short version:
+The full workflow is in the team handbook. The short version:
 
 1. Start from an issue.
 2. Branch `<type>/<issue-number>-<short-description>`, e.g. `feat/42-button-variants`.

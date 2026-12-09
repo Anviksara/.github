@@ -1,8 +1,6 @@
 name: pr-hygiene
 
-# Checks branch name + PR title. On the GitHub Free plan this cannot block the merge
-# button for private repos, but a red check is visible to the reviewer, and the reviewer
-# does not merge red PRs (handbook/01-engineering/git-workflow.md).
+# Checks branch name + PR title. Reviewers do not merge PRs with a red check.
 
 on:
   pull_request:
