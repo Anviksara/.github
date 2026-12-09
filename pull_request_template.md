@@ -24,6 +24,7 @@ Closes #
 - [ ] Tests added or updated for new behaviour
 - [ ] Uses design tokens; no hard-coded colors or spacing (UI changes)
 - [ ] No secrets, `.env` files or credentials
+- [ ] Public repo: no internal details (product plans, internal URLs, customer names)
 - [ ] Docs / handbook updated if behaviour or process changed
 
 <!-- Reviewer: merge only when ci + pr-hygiene are green. The reviewer squash-merges, not the author. -->
